@@ -30,6 +30,7 @@ const date = (d) =>
   });
 const pages = [
   ["explorer", "Explorer", "compass"],
+  ["decouverte", "Pour toi", "audio-lines"],
   ["journal", "Journal", "book-open"],
   ["bibliotheque", "Bibliothèque", "library"],
   ["stats", "Stats", "chart-no-axes-column"],
@@ -91,7 +92,7 @@ function commit(next, message) {
 const relay = new Set();
 function art(a) {
   const url = catalog.find((b) => key(b) === key(a))?.[2] || a[2];
-  return `<img class="art" alt="" src="${relay.has(url) ? "api/art?url=" + encodeURIComponent(url) : esc(url)}">`;
+  return `<img loading="lazy" class="art" alt="" src="${relay.has(url) ? "api/art?url=" + encodeURIComponent(url) : esc(url)}">`;
 }
 document.addEventListener(
   "error",
@@ -138,8 +139,221 @@ const shuffle = button(
 );
 const tags = (labels, active, action) =>
   `<div class="tags">${labels.map((n, i) => button(action + ":" + i, esc(n), "", i === active ? "active" : "")).join("")}</div>`;
-const genres = ["Tous", "Rap", "R&B", "Pop", "Rock", "Électro", "Soul"];
-function grid(albums) {
+const {
+  canonical,
+  styles,
+  resolveGenre,
+  libraryPool,
+  recommendations,
+  genreIndex,
+  aliases,
+} = initTaste();
+const genres = [
+  "Tous",
+  "Alternative",
+  "Shoegaze",
+  "Rap",
+  "R&B",
+  "Pop",
+  "Rock",
+  "Électro",
+  "Jazz",
+  "Soul",
+  "Metal",
+];
+let limit = 24,
+  offset = 0,
+  genreChoices = [],
+  pickerMode = "";
+function picker(mode) {
+  pickerMode = mode;
+  modal(
+    mode === "tastes" ? "Mes styles préférés" : "Tous les genres",
+    `
+ <input id="styleQuery" type="search" placeholder="Shoegaze, jazz, techno…" aria-label="Rechercher un genre" autocomplete="off">
+ <p id="count"></p><div id="genreChoices"></div>
+ ${mode === "tastes" ? button("apply", "Voir mes découvertes", "check", "primary wide") : ""}`,
+  );
+  $("#styleQuery").oninput = fillPicker;
+  fillPicker();
+  $("#styleQuery").focus();
+}
+function fillPicker() {
+  const text = norm($("#styleQuery").value);
+  const counts = new Map([...genreIndex.values()].map((g) => [g, 0]));
+  for (const a of libraryPool())
+    for (const t of styles(a)) counts.set(t, (counts.get(t) || 0) + 1);
+  const allowed = new Set(
+    Object.keys(aliases)
+      .filter((k) => k.includes(text))
+      .map((k) => aliases[k]),
+  );
+  genreChoices = [...counts.keys()]
+    .filter((t) => norm(t).includes(text) || allowed.has(t))
+    .sort(
+      (a, b) =>
+        Number(norm(b) === text) - Number(norm(a) === text) ||
+        Number(!!counts.get(b)) - Number(!!counts.get(a)) ||
+        a.localeCompare(b, "fr"),
+    );
+  $("#count").textContent =
+    genreChoices.length + " genres · Nombre d’albums dans Sillon";
+  $("#genreChoices").innerHTML =
+    genreChoices
+      .map(
+        (t, i) =>
+          `<button data-action="pick:${i}" class="${(pickerMode === "tastes" ? db.tastes?.includes(t) : genre === t) ? "active" : ""}">${esc(t)} <span>${counts.get(t) || "–"}</span></button>`,
+      )
+      .join("") ||
+    "<p>Genre absent du répertoire. Ajoute-le directement sur la fiche d’un album.</p>";
+}
+function chooseGenre(t) {
+  genre = t;
+  limit = 24;
+  dialog.close();
+  render();
+  revealTag();
+}
+function relatedLinks(tastes) {
+  const covered = new Set(libraryPool().flatMap(styles));
+  return tastes
+    .filter((t) => !covered.has(t))
+    .map(
+      (t) =>
+        `<a class="externalGenre" href="https://www.last.fm/fr/tag/${encodeURIComponent(t)}/albums" target="_blank" rel="noopener">${esc(t)} · Explorer sur Last.fm ↗</a>`,
+    )
+    .join("");
+}
+function explore() {
+  const pool = libraryPool();
+  const filtered =
+    genre === "Tous" ? pool : pool.filter((a) => styles(a).includes(genre));
+  const choices = genres.includes(genre)
+    ? genres
+    : ["Tous", genre, ...genres.slice(1)];
+  const people = genre === "Tous" ? filtered : diverse(filtered);
+  return (
+    hero() +
+    title(
+      genre === "Tous" ? "La sélection" : genre,
+      people.length ? shuffle : "",
+    ) +
+    `<div class="genreBar">${button("browse", "Genres", "sliders-horizontal", "outline")}${tags(choices, choices.indexOf(genre), "genre")}</div>` +
+    (people.length
+      ? grid(people.slice(0, limit)) +
+        (people.length > limit
+          ? button("more", "Afficher plus", "plus", "outline more")
+          : "")
+      : `<div class="empty"><h3>Aucun album classé en ${esc(genre)}</h3><p>Ouvre un album et utilise « Mes genres » pour lui associer ce style.</p><a class="pill primary" href="https://www.last.fm/fr/tag/${encodeURIComponent(genre)}/albums" target="_blank" rel="noopener">Explorer sur Last.fm ↗</a></div>`)
+  );
+}
+function diverse(albums) {
+  const seen = new Set(),
+    first = [],
+    rest = [];
+  for (const a of albums) {
+    if (seen.has(a[1])) rest.push(a);
+    else {
+      first.push(a);
+      seen.add(a[1]);
+    }
+  }
+  return first.concat(rest);
+}
+function discovery() {
+  const { items, personal, matches } = recommendations(libraryPool(), offset);
+  const tastes = db.tastes || [];
+  const intro =
+    personal && matches
+      ? "Tes favoris et tes notes orientent cette sélection. Les notes de 1 et 2 étoiles réduisent les suggestions similaires."
+      : personal
+        ? "Plus de correspondance directe. Essaie ces autres styles ou ajoute des goûts."
+        : "Choisis tes styles ou note quelques albums pour personnaliser tes découvertes.";
+  const picks = personal
+    ? tastes
+    : [
+        "Shoegaze",
+        "Rap",
+        "Électro",
+        "Jazz",
+        "Alternative",
+        "R&B",
+        "Pop",
+        "Metal",
+      ];
+  return (
+    `<section class="mix"><div class="eyebrow">${icon("audio-lines")} Découverte</div>
+ <h1>Pour toi</h1><p>${intro}</p>
+ <div class="actions">${picks.map((t, i) => button("taste:" + i, esc(t), tastes.includes(t) ? "x" : "plus", "outline")).join("")}${button("preferences", "Mes styles", "sliders-horizontal", "primary")}</div>${relatedLinks(tastes)}</section>` +
+    title(
+      personal && matches ? "Selon tes goûts" : "À découvrir",
+      items.length ? button("refresh", "Renouveler", "shuffle", "outline") : "",
+    ) +
+    (items.length
+      ? grid(
+          items.map((x) => x.a),
+          items,
+        )
+      : empty("Tu as fait le tour des suggestions disponibles.")) +
+    (db.skipped?.length
+      ? button(
+          "reset-skips",
+          "Réafficher les albums masqués (" + db.skipped.length + ")",
+          "",
+          "outline more",
+        )
+      : "")
+  );
+}
+function taste(t) {
+  const tastes = db.tastes || [];
+  if (
+    commit({
+      ...db,
+      tastes: tastes.includes(t)
+        ? tastes.filter((g) => g !== t)
+        : [...tastes, t],
+    })
+  ) {
+    offset = 0;
+    render();
+  }
+}
+function albumLabels() {
+  const personal =
+    db.labels?.find((l) => canonical(l.album) === canonical(selected))?.tags ||
+    [];
+  $("#styleInfo").innerHTML =
+    `<summary>Mes genres · ${esc(styles(selected).join(" · ") || "Ajouter")}</summary>
+ <div class="actions">${personal.map((t, i) => button("untag:" + i, esc(t), "x")).join("")}</div>
+ <form id="tagForm"><input maxlength="55" placeholder="Ajouter un genre" aria-label="Ajouter un genre" list="genresList" required>
+ <datalist id="genresList"></datalist><button class="primary">Ajouter</button></form>`;
+  const input = $("#tagForm input");
+  input.oninput = () =>
+    ($("#genresList").innerHTML = [...genreIndex.values()]
+      .filter((t) => norm(t).includes(norm(input.value)))
+      .slice(0, 12)
+      .map((t) => `<option value="${esc(t)}"></option>`)
+      .join(""));
+  $("#tagForm").onsubmit = (e) => {
+    e.preventDefault();
+    const t = resolveGenre(input.value);
+    if (t && !styles(selected).some((s) => norm(s) === norm(t)))
+      saveTags([...personal, t]);
+    else input.value = "";
+  };
+}
+function saveTags(tags) {
+  const labels = (db.labels || []).filter(
+    (l) => canonical(l.album) !== canonical(selected),
+  );
+  if (tags.length) labels.push({ album: selected, tags });
+  if (commit({ ...db, labels })) {
+    albumLabels();
+    render();
+  }
+}
+function grid(albums, reasons = null) {
   shown = albums;
   return (
     '<div class="grid">' +
@@ -152,7 +366,8 @@ function grid(albums) {
  ${button("open:" + i, art(a), "", "", "Ouvrir " + a[0])}
  ${btnIcon("save:" + i, "bookmark", saved ? "Retirer de la file" : "À écouter", saved ? "on" : "")}</div>
  ${button("open:" + i, esc(a[0]), "", "name")}<p>${esc(a[1])}</p>
- <span class="accent">${liked ? "♥ " : ""}${esc(log?.rating)}</span></article>`;
+ <span class="accent">${liked ? "♥ " : ""}${esc(log?.rating)}</span>
+ ${reasons ? `<p class="why">${esc(reasons[i].reason)}</p>${button("skip:" + i, "Pas pour moi", "x", "skip")}` : ""}</article>`;
       })
       .join("") +
     "</div>"
@@ -257,11 +472,9 @@ function render() {
     .querySelectorAll("nav a")
     .forEach((a) => a.classList.toggle("active", a.hash === "#" + page));
   if (page === "explorer") {
-    main.innerHTML =
-      hero() +
-      title("La sélection", shuffle) +
-      tags(genres, genres.indexOf(genre), "genre") +
-      grid(catalog.filter((a) => genre === "Tous" || a[4] === genre));
+    main.innerHTML = explore();
+  } else if (page === "decouverte") {
+    main.innerHTML = discovery();
   } else if (page === "journal") {
     main.innerHTML =
       title("Mon journal", button("find", "Ajouter", "plus", "primary")) +
@@ -333,7 +546,19 @@ async function search() {
   page = "search";
   loading = true;
   error = false;
-  results = catalog.filter((a) => norm(a[0] + " " + a[1]).includes(norm(term)));
+  const matching = libraryPool();
+  const exact = matching.filter((a) =>
+    styles(a).some((t) => norm(t) === norm(resolveGenre(term))),
+  );
+  results = exact.length
+    ? diverse(exact)
+    : matching.filter((a) => norm(a[0] + " " + a[1]).includes(norm(term)));
+  if (exact.length) {
+    loading = false;
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
   render();
   window.scrollTo(0, 0);
   try {
@@ -460,7 +685,7 @@ function album(a, log = null) {
  <div class="row">${art(a)}<div><b>${esc(a[0])}</b><p>${esc(a[1])}</p><small>${esc(details.slice(3, 5).join(" · "))}</small></div>
  <a href="${musicUrl()}" aria-label="Ouvrir sur Apple Music" target="_blank" rel="noopener">${icon("external-link")}</a></div>
  <div id="albumActions" class="actions"></div>
- <div id="lists" hidden></div>
+ <div id="lists" hidden></div><details id="styleInfo"></details>
  <form id="entry">
  <label>Ta note · <span id="score"></span></label>
  <div class="stars">${[1, 2, 3, 4, 5].map((i) => button("star:" + i, "", "star", "", i + " sur 5")).join("")}</div>
@@ -470,6 +695,7 @@ function album(a, log = null) {
  </form>${log ? button("remove", "Supprimer cette écoute", "trash-2", "wide") : ""}`,
   );
   albumActions();
+  albumLabels();
   setStars(log?.rating.length || 0);
   $("#entry").onsubmit = (e) => {
     e.preventDefault();
@@ -577,6 +803,17 @@ function profile() {
         /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(a[2]);
       if (
         typeof data.name !== "string" ||
+        ![data.tastes ?? [], data.skipped ?? []].every(
+          (list) =>
+            Array.isArray(list) && list.every((t) => typeof t === "string"),
+        ) ||
+        !Array.isArray(data.labels ?? []) ||
+        !(data.labels ?? []).every(
+          (l) =>
+            valid(l.album) &&
+            Array.isArray(l.tags) &&
+            l.tags.every((t) => typeof t === "string"),
+        ) ||
         !data.queue.every(valid) ||
         !data.favorites.every(valid) ||
         !data.lists.every(
@@ -638,10 +875,55 @@ document.addEventListener("click", async (e) => {
     case "save-feature":
       change("queue", heroAlbum());
       break;
-    case "genre":
-      genre = genres[i];
+    case "browse":
+      picker("explore");
+      break;
+    case "preferences":
+      picker("tastes");
+      break;
+    case "pick": {
+      const t = genreChoices[i];
+      if (pickerMode === "tastes") {
+        taste(t);
+        target.classList.toggle("active", db.tastes?.includes(t));
+      } else chooseGenre(t);
+      break;
+    }
+    case "apply":
+      dialog.close();
+      break;
+    case "taste":
+      taste(target.textContent.trim());
+      break;
+    case "more":
+      limit += 24;
       render();
-      revealTag();
+      break;
+    case "refresh":
+      offset += 7;
+      render();
+      break;
+    case "skip":
+      if (
+        commit(
+          { ...db, skipped: [...(db.skipped || []), canonical(shown[i])] },
+          "Album masqué",
+        )
+      )
+        render();
+      break;
+    case "reset-skips":
+      if (commit({ ...db, skipped: [] })) render();
+      break;
+    case "untag":
+      saveTags(
+        db.labels
+          .find((l) => canonical(l.album) === canonical(selected))
+          .tags.filter((t, j) => i !== j),
+      );
+      break;
+    case "genre":
+      chooseGenre(target.textContent.trim());
       break;
     case "tab":
       tab = i;
@@ -680,7 +962,14 @@ document.addEventListener("click", async (e) => {
       $("#query").focus();
       break;
     case "shuffle":
-      if (shown.length) album(shown[Math.floor(Math.random() * shown.length)]);
+      if (page === "explorer") {
+        const pool = libraryPool().filter(
+          (a) => genre === "Tous" || styles(a).includes(genre),
+        );
+        if (pool.length) album(pool[Math.floor(Math.random() * pool.length)]);
+        else toast("Aucun album disponible");
+      } else if (shown.length)
+        album(shown[Math.floor(Math.random() * shown.length)]);
       else toast("Aucun album disponible");
       break;
     case "remove":

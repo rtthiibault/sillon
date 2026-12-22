@@ -19,3 +19,11 @@ Avec Python 3.10 ou plus récent, lancer `python3 server.py` puis ouvrir http://
 Le journal est stocké dans la clé `sillon` du stockage local, compatible avec la première version. Il reste propre au navigateur et à l’adresse du site. Il n’y a ni comptes distants ni synchronisation. Les recherches et les demandes de pochettes utilisent le catalogue iTunes, directement ou via le relais de secours du serveur. Le serveur conserve temporairement en mémoire les réponses du catalogue. Les critiques restent sur l’appareil.
 
 Le logo et les motifs sont dans `assets`. Les licences de DM Sans et des icônes Lucide y sont incluses. Les pochettes sont chargées depuis Apple et restent la propriété de leurs ayants droit.
+
+## Genres et découverte
+
+**Explorer → Genres** permet de parcourir les styles, avec recherche sans accents. Les styles disposant déjà de disques sont proposés en premier. Le répertoire reprend les noms de la [liste MusicBrainz](https://musicbrainz.org/genres) et les complète avec des libellés français. Les associations de styles proposées par Sillon sont éditoriales et indicatives, souvent à l’échelle de l’artiste. Une entrée du répertoire peut ne pas avoir d’album dans la sélection. Dans ce cas, un lien permet de consulter Last.fm. Pour enrichir la sélection depuis une recherche, ouvrir la fiche du disque et déplier **Mes genres**. Un libellé libre est également accepté.
+
+**Pour toi** classe les disques de la sélection dans le navigateur. Les notes répétées sont moyennées par album, puis centrées sur trois étoiles. Un favori ajoute trois points et un style choisi en ajoute deux. Les genres rares en commun ont davantage de poids. Un même artiste obtient un bonus de proximité. Les correspondances négatives diminuent le score. Les disques déjà écoutés, favoris, en attente ou masqués sont exclus. Les suggestions privilégient plusieurs artistes et indiquent leur principale raison. Sans signal positif, une sélection de départ permet de découvrir des albums. Le calcul ne transmet pas les notes à un service externe.
+
+Exécuter les tests du moteur avec `node --test taste.test.cjs` depuis la racine du dépôt.
