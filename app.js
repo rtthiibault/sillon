@@ -115,18 +115,34 @@ document.addEventListener(
   },
   true,
 );
+let track = 0;
 function hero() {
   const a = heroAlbum(),
     saved = has(db.queue, a);
-  return `<section class="hero" style="--accent:${featured[slide][1]}">
- <svg class="waves" viewBox="0 0 1200 380" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 60 }, (_, i) => `<path d="M${280 + i * 6} 440 C${600 + i * 5} ${295 - i * 6},${580 + i * 4} ${60 + i * 7},1260 ${-100 + i * 7}"/>`).join("")}</svg>
+  return `<section class="hero" aria-label="Album à la une">
+ <div class="liner">
  <div class="eyebrow">${icon("audio-lines")}Album à la une</div>
  <h1 class="${a[0].length > 5 ? "long" : ""}">${esc(a[0])}</h1>
- <div class="artist">${esc(a[1])}</div><div class="meta">${a[3]} <i></i> ${a[4]}</div>
+ <div class="artist">${esc(a[1])}</div>
+ <div class="meta">${a[3]} <i></i> ${a[4]} <i></i> ${["39", "68", "60", "55"][slide]} min</div>
  <div class="actions">${button("feature", "Noter l’album", "star", "primary")}${button("save-feature", saved ? "Dans ma liste" : "À écouter", saved ? "check" : "bookmark", "outline")}</div>
- <div class="dots">${featured.map(([j], i) => button("slide:" + i, "", "", i === slide ? "active" : "", catalog[j][0])).join("")}</div>
- <button class="deck" data-action="feature" aria-label="Ouvrir ${esc(a[0])}"><span class="vinyl"></span>${art(a)}</button>
- <div class="slider">${btnIcon("prev", "arrow-left", "Album précédent")}${btnIcon("next", "arrow-right", "Album suivant")}</div></section>`;
+ </div>
+ <div class="platter">
+ <button class="record" type="button" aria-label="Écouter l’extrait ou faire tourner le disque" title="Fais glisser le disque pour parcourir l’extrait">
+ <span class="rotor"><span class="label">${art(a)}</span></span><span class="pin"></span></button>
+ <img class="arm" src="assets/arm.svg" alt="">
+ </div>
+ <div class="transport">${playerMarkup()}</div>
+ <div class="carousel">${btnIcon("prev", "chevron-left", "Album précédent")}<div class="dots">${featured.map(([j], i) => button("slide:" + i, "", "", i === slide ? "active" : "", catalog[j][0])).join("")}</div>${btnIcon("next", "chevron-right", "Album suivant")}</div>
+ </section>`;
+}
+function playerMarkup() {
+  const [name, , link, bars] = clips[slide][track];
+  return `<button class="sleeve" data-action="feature" aria-label="Fiche de l’album">${art(heroAlbum())}</button>
+ <div class="track"><a title="Écouter sur Apple Music" href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a><small>Extrait · Apple Music</small></div>
+ <div class="controls">${btnIcon("backclip", "skip-back", "Extrait précédent")}${btnIcon("listen", "play", "Écouter l’extrait", "listen")}${btnIcon("forwardclip", "skip-forward", "Extrait suivant")}</div>
+ <div class="timeline"><div class="bars">${bars.map((h, i) => `<i style="height:${Math.max(10, (h * h) / 100)}%;--at:${(i * 100) / bars.length}%"></i>`).join("")}</div><input aria-label="Position dans l’extrait" type="range" min="0" max="1000" value="0"></div>
+ <time>0:30</time>`;
 }
 const title = (label, action = "") =>
   `<div class="title"><h2>${esc(label)}</h2>${action}</div>`;
@@ -362,9 +378,9 @@ function grid(albums, reasons = null) {
         const saved = has(db.queue, a),
           liked = has(db.favorites, a);
         const log = db.logs.find((l) => key(l.album) === key(a) && l.rating);
-        return `<article><div class="cover">
+        return `<article><div class="jacket"><div class="cover">
  ${button("open:" + i, art(a), "", "", "Ouvrir " + a[0])}
- ${btnIcon("save:" + i, "bookmark", saved ? "Retirer de la file" : "À écouter", saved ? "on" : "")}</div>
+ ${btnIcon("save:" + i, "bookmark", saved ? "Retirer de la file" : "À écouter", saved ? "on" : "")}</div></div>
  ${button("open:" + i, esc(a[0]), "", "name")}<p>${esc(a[1])}</p>
  <span class="accent">${liked ? "♥ " : ""}${esc(log?.rating)}</span>
  ${reasons ? `<p class="why">${esc(reasons[i].reason)}</p>${button("skip:" + i, "Pas pour moi", "x", "skip")}` : ""}</article>`;
@@ -867,6 +883,7 @@ document.addEventListener("click", async (e) => {
           ? i
           : (slide + (action === "next" ? 1 : -1) + featured.length) %
             featured.length;
+      track = 0;
       $(".hero").outerHTML = hero();
       break;
     case "feature":

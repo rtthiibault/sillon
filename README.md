@@ -27,3 +27,11 @@ Le logo et les motifs sont dans `assets`. Les licences de DM Sans et des icônes
 **Pour toi** classe les disques de la sélection dans le navigateur. Les notes répétées sont moyennées par album, puis centrées sur trois étoiles. Un favori ajoute trois points et un style choisi en ajoute deux. Les genres rares en commun ont davantage de poids. Un même artiste obtient un bonus de proximité. Les correspondances négatives diminuent le score. Les disques déjà écoutés, favoris, en attente ou masqués sont exclus. Les suggestions privilégient plusieurs artistes et indiquent leur principale raison. Sans signal positif, une sélection de départ permet de découvrir des albums. Le calcul ne transmet pas les notes à un service externe.
 
 Exécuter les tests du moteur avec `node --test taste.test.cjs` depuis la racine du dépôt.
+
+## Platine et verre
+
+Sur Explorer, appuie sur le disque ou sur Lecture pour écouter un extrait Apple Music. Fais tourner le disque à la souris ou au toucher pour chercher un passage. La forme d’onde est aussi un curseur accessible au clavier. Chaque album à la une propose trois extraits. Clique sur le titre pour ouvrir la fiche Apple Music. La lecture se met en pause lorsque l’onglet perd sa visibilité. Le serveur local peut relayer les douze URL prévues lorsque la lecture directe échoue, sans stocker les fichiers audio.
+
+Le fond est un rendu WebP du dessin procédural de `design/silk.js` sur un canevas de 2 000 × 940 pixels. Les couleurs changent avec la sélection. Les animations respectent la préférence de réduction des mouvements.
+
+Le moteur de réfraction `assets/optics.js` provient de [samasante/liquid-glass](https://github.com/samasante/liquid-glass/blob/4e7b769e1df7e5a7d3669fef22417fe3d2f79ade/src/displacement.ts) sous licence MIT (voir `assets/LIQUID-GLASS-LICENSE.txt`). Le TypeScript est converti en JavaScript avec `node:module.stripTypeScriptTypes`. L’adaptateur DOM de Sillon génère les cartes de déplacement et les filtres SVG sans React. Chromium applique la réfraction du fond. Les autres navigateurs utilisent un verre dépoli par flou, saturation, lumière et transparence.

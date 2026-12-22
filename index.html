@@ -8,9 +8,18 @@
     <link rel="stylesheet" href="style.css" />
     <script defer src="catalog.js"></script>
     <script defer src="assets/taste.js"></script>
+
+    <link rel="stylesheet" href="assets/crystal.css" />
+    <script defer src="assets/clips.js"></script>
+
     <script defer src="app.js"></script>
+    <script defer src="assets/player.js"></script>
+    <script type="module" src="assets/glass.js"></script>
   </head>
   <body>
+    <div class="aurora" aria-hidden="true">
+      <img id="silk" src="assets/silk.webp" alt="" />
+    </div>
     <header>
       <div class="wrap bar">
         <a class="logo" href="#explorer"
@@ -23,7 +32,7 @@
             id="query"
             type="search"
             autocomplete="off"
-            placeholder="Album, artiste, genre…"
+            placeholder="Rechercher…"
             aria-label="Rechercher un album, un artiste ou un genre"
           /><kbd>/</kbd>
         </form>

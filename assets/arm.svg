@@ -1,0 +1,29 @@
+<svg viewBox="0 0 170 310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="chrome"><stop stop-color="#161420"/><stop offset=".14" stop-color="#b8aeb6"/><stop offset=".28" stop-color="#fff"/><stop offset=".38" stop-color="#dadce5"/><stop offset=".59" stop-color="#818595"/><stop offset=".76" stop-color="#292936"/><stop offset=".94" stop-color="#a1a1b3"/><stop offset="1" stop-color="#332d35"/></linearGradient>
+<linearGradient id="steel" x2="1" y2=".6"><stop stop-color="#9997a2"/><stop offset=".22" stop-color="#fff"/><stop offset=".44" stop-color="#7a7781"/><stop offset=".52" stop-color="#393745"/><stop offset=".83" stop-color="#b3a8b8"/><stop offset="1" stop-color="#33333d"/></linearGradient>
+<linearGradient id="black"><stop stop-color="#111019"/><stop offset=".27" stop-color="#4c4956"/><stop offset=".55" stop-color="#25242d"/><stop offset="1" stop-color="#060609"/></linearGradient>
+<radialGradient id="pivot"><stop stop-color="#f8f2f2"/><stop offset=".65" stop-color="#858088"/><stop offset=".73" stop-color="#181720"/><stop offset=".87" stop-color="#5a5664"/><stop offset="1" stop-color="#0a0910"/></radialGradient>
+</defs>
+<g transform="translate(121 78)">
+<circle r="42" fill="#12101a" stroke="url(#steel)" stroke-width="2"/><circle r="37" fill="url(#steel)"/><circle r="33" fill="url(#pivot)"/>
+<g transform="rotate(13)">
+<rect x="-7" y="-62" width="14" height="224" rx="3" fill="url(#chrome)"/>
+<rect x="-19" y="-69" width="38" height="33" rx="4" fill="url(#black)" stroke="#191820"/>
+<path d="M-19-64h38m-38 4h38m-38 4h38m-38 4h38m-38 4h38m-38 4h38" stroke="#090913" stroke-width="2"/>
+<rect x="-20" y="-42" width="40" height="4" fill="url(#chrome)"/>
+<rect x="-13" y="-34" width="26" height="67" rx="4" fill="url(#black)"/>
+<rect x="-11" y="29" width="22" height="9" rx="2" fill="url(#chrome)"/>
+<rect x="-28" y="-14" width="56" height="28" rx="6" fill="url(#steel)" stroke="#1b1824"/>
+<circle r="20" fill="url(#black)" stroke="url(#steel)" stroke-width="2"/><circle r="13" fill="url(#pivot)"/><circle r="6" fill="url(#steel)"/><path d="M-4 0h8" stroke="#23232c" stroke-width="2"/>
+<path d="M0 153Q0 165 -10 176L-36 202" fill="none" stroke="#20202a" stroke-width="14"/>
+<path d="M0 153Q0 165 -10 176L-36 202" fill="none" stroke="url(#steel)" stroke-width="12"/>
+<path d="M-2 153Q-2 165 -13 175L-36 198" fill="none" stroke="#f4f4ff" stroke-width="2"/>
+<g transform="translate(-26 192) rotate(45)">
+<rect x="-10" y="-13" width="20" height="22" rx="2" fill="url(#chrome)"/>
+<rect x="-11" y="-4" width="22" height="9" fill="#20212c"/>
+<path d="M-8 3H8L15 14V54H-15V14Z" fill="url(#black)" stroke="#0d0a11"/>
+<rect x="-12" y="49" width="24" height="9" rx="2" fill="#e78498"/>
+<rect x="-8" y="14" width="16" height="22" rx="2" fill="#19171f" stroke="#565563"/><circle cy="20" r="2" fill="#bbb"/><circle cy="30" r="2" fill="#bbb"/>
+<path d="M13 18H39" stroke="url(#steel)" stroke-width="5" stroke-linecap="round"/>
+</g></g></g></svg>
