@@ -965,4 +965,614 @@ body {
   }
 }
 
-.hero { overflow: clip; overflow-clip-margin: 2vw; }
+.hero {
+  overflow: clip;
+  overflow-clip-margin: 2vw;
+}
+/* Optical surface. The refraction sits underneath an undistorted label. */
+body {
+  overflow-x: hidden;
+}
+.aurora:after {
+  opacity: 0.12;
+}
+#silk {
+  mask-image: linear-gradient(100deg, #0009 2%, #0004 27%, #000 65%);
+}
+.water {
+  --mx: 18%;
+  --my: 0px;
+  isolation: isolate;
+  --frost: 1px;
+  background:
+    radial-gradient(
+      ellipse 75px 32px at var(--mx) var(--my),
+      #fff3,
+      transparent
+    ),
+    linear-gradient(158deg, #fff1, transparent 37%, #decbff09), #120a1f2b;
+  border: 1px solid #fff4;
+  box-shadow:
+    inset 1px 1.5px 1px #fff8,
+    inset -1px -1px 1px #fff5,
+    inset 0 0 0 3px #ffffff08,
+    inset 0 -4px 7px #f4cbff14,
+    0 6px 18px #09001228;
+  -webkit-backdrop-filter: saturate(1.38);
+  backdrop-filter: var(--lens,) saturate(1.38) contrast(1.06);
+}
+.water::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background-image: url(silk.webp);
+  background-repeat: no-repeat;
+  background-size: var(--silk-size);
+  background-position: var(--silk-pos);
+  filter: var(--refract) hue-rotate(var(--tone)) saturate(1.3);
+  opacity: 0.65;
+  mask-image: linear-gradient(black, #0005 46%, black);
+}
+.water::after,
+.drop:before,
+.loupe:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: conic-gradient(
+    from 100deg,
+    transparent 2%,
+    #a7faff85 9%,
+    #fff 13%,
+    transparent 23% 38%,
+    #ffbffc90 42%,
+    white 48%,
+    transparent 60% 78%,
+    #c4caff9c 88%,
+    #fffb 94%,
+    transparent 99%
+  );
+  mask:
+    linear-gradient(white 0 0) content-box,
+    linear-gradient(white 0 0);
+  mask-composite: exclude;
+}
+nav.water {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  overflow: hidden;
+}
+nav.water a {
+  z-index: 1;
+}
+nav.water a.active,
+nav.water a:hover {
+  background: none;
+  box-shadow: none;
+}
+nav.water a:hover {
+  color: var(--pink);
+}
+.drop {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  z-index: 0;
+  border-radius: 100px;
+  background:
+    radial-gradient(ellipse at 48% -15%, #fff5, transparent 50%),
+    linear-gradient(115deg, #ffdce74a, #ffffff15 41%, #ffe4f433 85%);
+  box-shadow:
+    0 3px 8px #17062049,
+    inset 1px 1px 2px #fff9,
+    inset -1px -2px 3px #fff5,
+    inset 2px -4px 6px #caabff26;
+  transition: border-radius 0.24s;
+  will-change: transform;
+}
+.held .drop {
+  border-radius: 55% 40% 42% 60%/60% 55% 45% 45%;
+  background-color: #ffe9ff23;
+}
+.water:is(#search, .outline, .primary, .shuffle, .mix) {
+  position: relative;
+}
+.water:is(#search, .carousel, .transport, .mini) {
+  background-color: #140d2282;
+}
+.water:is(.transport, .mini) {
+  border-radius: 32px;
+}
+.hero .primary.water {
+  background-color: var(--pink);
+  color: #241227;
+}
+.hero .primary.water:hover {
+  background-color: #fff;
+}
+.hero .outline.water,
+.genreBar .outline.water {
+  background-color: #1e102f57;
+}
+dialog.water {
+  background-color: #140e24ea;
+}
+dialog.water:before,
+.mix.water:before {
+  opacity: 0.19;
+}
+dialog::backdrop {
+  backdrop-filter: brightness(0.63);
+}
+.tags button,
+.tools button,
+.outline,
+.line,
+.empty,
+.stat,
+.cover .round,
+.pill,
+select,
+dialog input,
+dialog textarea,
+dialog .actions button,
+#genreChoices button {
+  backdrop-filter: none;
+}
+.tags button,
+.tools button,
+.line,
+.stat,
+.outline,
+.cover .round,
+.mini,
+.listen {
+  --mx: 20%;
+  --my: 0%;
+}
+:is(
+  .tags button,
+  .line,
+  .stat,
+  .outline,
+  .cover .round,
+  .listen,
+  .tools button
+).lit {
+  background-image:
+    radial-gradient(
+      ellipse 80px 48px at var(--mx) var(--my),
+      #fff4,
+      transparent
+    ),
+    var(--shimmer);
+  border-color: #fffa;
+}
+.line,
+.stat,
+.empty,
+.pill,
+dialog input,
+dialog textarea,
+dialog .actions button,
+#genreChoices button {
+  box-shadow:
+    inset 0 1px 1px #fff4,
+    inset -1px -1px 1px #ffffff15,
+    0 4px 18px #0001;
+}
+.line,
+.stat,
+.empty {
+  background-color: #0f0b20b3;
+}
+.platter {
+  filter: none;
+  isolation: isolate;
+}
+.platter:before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  border-radius: 48% 51% 47% 54%;
+  box-shadow:
+    0 22px 30px #12071766,
+    inset 0 1px 3px white,
+    inset 3px -6px 11px #ffbef688;
+  background: var(--shimmer);
+  animation: drift 6s ease-in-out infinite alternate;
+}
+.platter.fluid:before {
+  inset: 1%;
+  animation: none;
+}
+@keyframes drift {
+  to {
+    border-radius: 54% 46% 52% 47%;
+    transform: rotate(38deg) scale(1.03);
+  }
+}
+.liquidRing {
+  position: absolute;
+  width: 134%;
+  height: 134%;
+  top: -17%;
+  left: -17%;
+  pointer-events: none;
+}
+.hero {
+  overflow: visible;
+}
+.liner {
+  touch-action: pan-y;
+}
+.hero .arm {
+  user-select: none;
+}
+.hero .record {
+  box-shadow:
+    0 0 0 1px #100c17,
+    0 3px 3px #0e061bcc,
+    0 10px 24px #12091d77;
+  transition: scale 0.36s;
+}
+.platter.waiting .record {
+  scale: 0.94;
+  outline: 2px dashed var(--pink);
+  outline-offset: 12px;
+}
+.platter.ready .record {
+  scale: 1.04;
+  outline-style: solid;
+}
+.platter.waiting:after {
+  content: "Dépose le disque ici";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+  padding: 10px 17px;
+  border-radius: 26px;
+  background: #1a1025;
+  color: white;
+  box-shadow: var(--lip);
+  z-index: 4;
+}
+.hero.custom .liner {
+  width: 44%;
+}
+.hero.custom h1,
+.hero.custom .artist,
+.hero.custom .meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.hero.custom h1.long {
+  font-size: clamp(38px, 5vw, 81px);
+}
+.hero.custom h1.extended {
+  font-size: clamp(34px, 3.8vw, 60px);
+  line-height: 1.05;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.hero.custom .meta i {
+  display: inline-block;
+  margin: 0 6px 3px;
+}
+.transport.water,
+.mini {
+  gap: 9px;
+}
+.playlist {
+  flex: none;
+}
+.transport .timeline {
+  width: 21%;
+}
+.trackList {
+  margin-top: 20px;
+}
+.trackList button {
+  overflow-wrap: anywhere;
+}
+.progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--pink) var(--played, 0%), #fff5 0%);
+}
+.mini:not([hidden]) {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  z-index: 7;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(95vw, 474px);
+  padding: 10px 14px;
+  gap: 4px;
+  background-color: #140e22e8;
+  border-radius: 40px;
+}
+.mini button {
+  flex: none;
+}
+.mini button.miniName {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0 7px;
+  text-align: left;
+  border-radius: 0;
+}
+.miniName,
+.miniName small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.miniName small {
+  display: block;
+}
+.miniDisc {
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--lip);
+  width: 43px;
+  aspect-ratio: 1;
+  border: 6px solid #121217;
+}
+.playing .miniDisc {
+  animation: miniTurn 1.8s linear infinite;
+}
+@keyframes miniTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.miniPlay,
+.cover button.spin {
+  color: #140e21;
+  background-color: var(--pink);
+}
+.miniPlay svg,
+.cover button.spin svg {
+  fill: currentColor;
+  width: 16px;
+}
+body:has(.mini:not([hidden])) footer {
+  padding-bottom: 115px;
+}
+.cover .round {
+  z-index: 3;
+  box-shadow: var(--lip);
+}
+.cover .spin {
+  top: auto;
+  bottom: 10px;
+  right: 10px;
+}
+.cover .spin:hover,
+.miniPlay:hover {
+  background-color: white;
+  color: #140e21;
+}
+.cover img {
+  pointer-events: none;
+}
+.cover:hover img {
+  transform: none;
+}
+.jacket:hover .cover {
+  transform: none;
+}
+.jacket:hover:before {
+  transform: none;
+}
+.jacket {
+  cursor: grab;
+}
+.cover > button:first-child {
+  cursor: grab;
+}
+.loupe {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  border-radius: 50%;
+  background-image: var(--glassImg);
+  background-repeat: no-repeat;
+  filter: var(--zoom) saturate(1.3);
+  box-shadow:
+    0 2px 9px #0801106b,
+    inset 0 2px 3px white,
+    inset 0 -3px 5px #fff9;
+}
+.loupe:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 30% 10%, #fffa, transparent 25%),
+    radial-gradient(circle, transparent 56%, #fff4 76%);
+}
+@media (min-width: 761px) and (max-width: 970px) {
+  .transport.water {
+    gap: 5px;
+  }
+  .transport .timeline {
+    width: 16%;
+  }
+}
+@media (max-width: 760px) {
+  nav.water {
+    position: fixed;
+    background-color: #190e29c7;
+  }
+  nav.water:before,
+  .mini:before {
+    opacity: 0.22;
+  }
+  .mini:not([hidden]) {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    padding: 8px;
+    gap: 2px;
+  }
+  .mini .round {
+    width: 33px;
+    height: 33px;
+  }
+  .hero .transport.water {
+    gap: 6px;
+  }
+  .hero .transport .playlist {
+    width: 25px;
+  }
+  .hero.custom .liner {
+    width: 46%;
+  }
+  .hero.custom h1.extended {
+    font-size: 29px;
+  }
+  .transport .track small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 600px) {
+  .hero.custom .liner {
+    width: auto;
+    min-width: 0;
+  }
+  .hero.custom h1,
+  .hero.custom .artist,
+  .hero.custom .meta {
+    max-width: 46%;
+  }
+  .hero.custom h1.extended {
+    font-size: clamp(20px, 5.6vw, 29px);
+    height: 2.1em;
+  }
+  .hero.custom h1.long {
+    font-size: clamp(23px, 6.6vw, 36px);
+    line-height: 1.75;
+  }
+  .hero.custom .meta {
+    font-size: 11px;
+  }
+  .hero.custom .actions {
+    margin-top: clamp(39px, calc(46vw - 106px), 116px);
+  }
+  .transport .timeline {
+    width: 17%;
+  }
+  .platter {
+    width: 41%;
+    top: 6%;
+    right: 11%;
+  }
+}
+@media (max-width: 385px) {
+  .hero .transport .timeline {
+    display: none;
+  }
+  .miniDisc {
+    width: 36px;
+  }
+  .mini .round {
+    width: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playing .miniDisc,
+  .platter:before {
+    animation: none;
+  }
+}
+.water::before {
+  translate: var(--flow-x, 0) var(--flow-y, 0);
+  transition: translate 0.39s cubic-bezier(0.15, 1.42, 0.4, 1);
+}
+.water:not(dialog),
+.tags button,
+.line {
+  overflow: hidden;
+}
+.tags button,
+.line {
+  position: relative;
+}
+.surfacePulse {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  width: 50px;
+  height: 50px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff9;
+  box-shadow:
+    0 0 3px #ffd0ff9c,
+    inset 0 1px 5px #caf3ffcc;
+  background: radial-gradient(
+    transparent 46%,
+    #ffd1f53d 62%,
+    #fff5 68%,
+    transparent 72%
+  );
+}
+.drop {
+  backdrop-filter: var(--lens,) saturate(1.42) brightness(1.08);
+}
+.cover .heart {
+  left: 9px;
+  right: auto;
+}
+.cover .heart.on {
+  color: #ffb6d6;
+}
+@media (max-width: 760px) {
+  nav.water {
+    background-color: #180f26e0;
+  }
+  nav.water:before {
+    opacity: 0.13;
+  }
+  .hero .transport.water {
+    background-color: #1b102c98;
+  }
+  footer button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .water::before {
+    transition: none;
+  }
+}
+/* Clip the transparent margins of the arm and the liquid canvas at the viewport. */
+html,body{overflow-x:clip}

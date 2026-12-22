@@ -68,7 +68,10 @@ const featured = [
   [3, "#cfbaf8"],
   [1, "#ffb398"],
 ];
-const heroAlbum = () => catalog[featured[slide][0]];
+let customRecord = null;
+const heroAlbum = () => customRecord?.album || catalog[featured[slide][0]];
+const trackList = () => customRecord?.tracks || clips[slide];
+
 const currentList = () =>
   [db.queue, db.favorites, ...db.lists.map((l) => l.items)][tab];
 function toast(message) {
@@ -119,12 +122,12 @@ let track = 0;
 function hero() {
   const a = heroAlbum(),
     saved = has(db.queue, a);
-  return `<section class="hero" aria-label="Album à la une">
+  return `<section class="hero ${customRecord ? "custom" : ""}" aria-label="Platine">
  <div class="liner">
- <div class="eyebrow">${icon("audio-lines")}Album à la une</div>
- <h1 class="${a[0].length > 5 ? "long" : ""}">${esc(a[0])}</h1>
+ <div class="eyebrow">${icon("audio-lines")}${customRecord ? "Sur la platine" : "Album à la une"}</div>
+ <h1 title="${esc(a[0])}" class="${a[0].length > 11 ? "extended" : a[0].length > 5 ? "long" : ""}">${esc(a[0])}</h1>
  <div class="artist">${esc(a[1])}</div>
- <div class="meta">${a[3]} <i></i> ${a[4]} <i></i> ${["39", "68", "60", "55"][slide]} min</div>
+ <div class="meta">${esc(a[3])} <i></i> ${esc(a[4])} <i></i> ${customRecord ? trackList().length + " titres" : ["39", "68", "60", "55"][slide] + " min"}</div>
  <div class="actions">${button("feature", "Noter l’album", "star", "primary")}${button("save-feature", saved ? "Dans ma liste" : "À écouter", saved ? "check" : "bookmark", "outline")}</div>
  </div>
  <div class="platter">
@@ -133,16 +136,16 @@ function hero() {
  <img class="arm" src="assets/arm.svg" alt="">
  </div>
  <div class="transport">${playerMarkup()}</div>
- <div class="carousel">${btnIcon("prev", "chevron-left", "Album précédent")}<div class="dots">${featured.map(([j], i) => button("slide:" + i, "", "", i === slide ? "active" : "", catalog[j][0])).join("")}</div>${btnIcon("next", "chevron-right", "Album suivant")}</div>
+ <div class="carousel">${btnIcon("prev", "chevron-left", "Album précédent")}<div class="dots">${featured.map(([j], i) => button("slide:" + i, "", "", !customRecord && i === slide ? "active" : "", catalog[j][0])).join("")}</div>${btnIcon("next", "chevron-right", "Album suivant")}</div>
  </section>`;
 }
 function playerMarkup() {
-  const [name, , link, bars] = clips[slide][track];
+  const [name, , link, bars] = trackList()[track];
   return `<button class="sleeve" data-action="feature" aria-label="Fiche de l’album">${art(heroAlbum())}</button>
  <div class="track"><a title="Écouter sur Apple Music" href="${esc(link)}" target="_blank" rel="noopener">${esc(name)}</a><small>Extrait · Apple Music</small></div>
  <div class="controls">${btnIcon("backclip", "skip-back", "Extrait précédent")}${btnIcon("listen", "play", "Écouter l’extrait", "listen")}${btnIcon("forwardclip", "skip-forward", "Extrait suivant")}</div>
- <div class="timeline"><div class="bars">${bars.map((h, i) => `<i style="height:${Math.max(10, (h * h) / 100)}%;--at:${(i * 100) / bars.length}%"></i>`).join("")}</div><input aria-label="Position dans l’extrait" type="range" min="0" max="1000" value="0"></div>
- <time>0:30</time>`;
+ <div class="timeline"><div class="bars">${bars ? bars.map((h, i) => `<i style="height:${Math.max(10, (h * h) / 100)}%;--at:${(i * 100) / bars.length}%"></i>`).join("") : '<span class="progress"></span>'}</div><input aria-label="Position dans l’extrait" type="range" min="0" max="1000" value="0"></div>
+ <time>0:30</time>${btnIcon("tracks", "list", "Choisir un titre", "playlist")}`;
 }
 const title = (label, action = "") =>
   `<div class="title"><h2>${esc(label)}</h2>${action}</div>`;
@@ -378,8 +381,10 @@ function grid(albums, reasons = null) {
         const saved = has(db.queue, a),
           liked = has(db.favorites, a);
         const log = db.logs.find((l) => key(l.album) === key(a) && l.rating);
-        return `<article><div class="jacket"><div class="cover">
+        return `<article><div class="jacket" draggable="true" data-index="${i}"><div class="cover">
  ${button("open:" + i, art(a), "", "", "Ouvrir " + a[0])}
+ ${btnIcon("heart:" + i, "heart", liked ? "Retirer des favoris" : "Ajouter aux favoris", "heart " + (liked ? "on" : ""))}
+ ${a[5] ? btnIcon("spin:" + i, "play", "Écouter " + a[0], "spin") : ""}
  ${btnIcon("save:" + i, "bookmark", saved ? "Retirer de la file" : "À écouter", saved ? "on" : "")}</div></div>
  ${button("open:" + i, esc(a[0]), "", "name")}<p>${esc(a[1])}</p>
  <span class="accent">${liked ? "♥ " : ""}${esc(log?.rating)}</span>
@@ -673,6 +678,7 @@ function albumActions() {
   const saved = has(db.queue, selected),
     liked = has(db.favorites, selected);
   $("#albumActions").innerHTML =
+    (selected[5] ? button("preview-album", "Écouter", "play") : "") +
     button("favorite", "Favori", "heart", liked ? "on" : "") +
     button(
       "queue",
@@ -883,6 +889,7 @@ document.addEventListener("click", async (e) => {
           ? i
           : (slide + (action === "next" ? 1 : -1) + featured.length) %
             featured.length;
+      customRecord = null;
       track = 0;
       $(".hero").outerHTML = hero();
       break;

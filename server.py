@@ -21,13 +21,35 @@ def fetch(url):
         return response.read(2_000_000)
 
 
+def album_previews(album):
+    if not 0 < album < 10**12:
+        raise ValueError("Invalid album")
+    # Only use URLs from Apple's response, never a URL supplied by the browser.
+    for region in ("", "&country=fr"):
+        try:
+            raw = fetch(f"https://itunes.apple.com/lookup?id={album}&entity=song{region}")
+            songs = json.loads(raw)["results"]
+        except (OSError, ValueError, KeyError):
+            continue
+        tracks = [[s["trackName"], s["previewUrl"], s["trackViewUrl"]]
+                  for s in songs if s.get("kind") == "song"
+                  and s.get("collectionId") == album and s.get("trackName")
+                  and s.get("previewUrl", "").startswith("https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview")
+                  and s.get("trackViewUrl", "").startswith("https://music.apple.com/")]
+        if tracks:
+            return tracks
+    return []
+
+
 class Handler(BaseHTTPRequestHandler):
     def preview(self, params):
-        # Resolve only the Apple previews shipped with this release.
+
         album, track = int(params["album"][0]), int(params["track"][0])
-        if album not in range(len(CLIPS)) or track not in range(len(CLIPS[album])):
+        available = album_previews(album) if "lookup" in params else (
+            CLIPS[album] if album in range(len(CLIPS)) else [])
+        if track not in range(len(available)):
             return self.send_error(404)
-        url = CLIPS[album][track][1]
+        url = available[track][1]
         if not url.startswith("https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview"):
             return self.send_error(400)
         with urlopen(url, timeout=9) as upstream:
@@ -59,7 +81,10 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if name == "api/clip":
                 return self.preview(params)
-            if name in STATIC:
+            if name == "api/tracks":
+                data = json.dumps(album_previews(int(params["id"][0]))).encode()
+                mime = "application/json"
+            elif name in STATIC:
                 data = (ROOT / name).read_bytes()
                 mime = guess_type(name)[0] or "application/octet-stream"
             elif name == "api/search":
